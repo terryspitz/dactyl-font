@@ -134,6 +134,377 @@
     color: var(--text-secondary);
 }
 
+/* Keep the 4-button Controls toolbar inside the 280px shrink-to-fit sidebar
+   so adding the XY Pad toggle never widens .sidebar or narrows .preview. */
+.sidebar .toolbar {
+    gap: 4px;
+}
+
+.sidebar .toolbar .icon-button {
+    padding: 5px;
+}
+
+.control-label-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+}
+
+.control-label-name {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.xy-axis-badges {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    flex-shrink: 0;
+}
+
+.xy-axis-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 15px;
+    height: 15px;
+    padding: 0 3px;
+    border-radius: 3px;
+    border: 1px solid var(--xy-badge-color);
+    background: color-mix(in srgb, var(--xy-badge-color) 20%, transparent);
+    color: var(--xy-badge-color);
+    font-size: 0.65rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.xy-assign-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-left: auto;
+    opacity: 0;
+    transition: opacity 0.15s;
+    flex-shrink: 0;
+}
+
+.control-group:hover .xy-assign-actions,
+.control-group:focus-within .xy-assign-actions {
+    opacity: 1;
+}
+
+.xy-assign-btn {
+    padding: 1px 5px;
+    font-size: 0.65rem;
+    font-weight: 600;
+    line-height: 1.2;
+    border-radius: 3px;
+    border: 1px solid var(--border-light);
+    background: transparent;
+    color: var(--text-secondary);
+}
+
+.xy-assign-btn:hover {
+    border-color: var(--xy-assign-color);
+    color: #fff;
+    background: color-mix(in srgb, var(--xy-assign-color) 28%, transparent);
+}
+
+/* Docked XY Pad card pinned above .controls-list. Uses width: 0; min-width: 100%
+   for the same reason as .pen-presets: keep it out of .sidebar's intrinsic width. */
+.xy-pad-panel {
+    width: 0;
+    min-width: 100%;
+    flex: 0 0 auto;
+    margin-bottom: 12px;
+    padding: 10px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.xy-pad-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.xy-pad-title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+}
+
+.xy-pad-preset {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 2px 6px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-light);
+    background: var(--bg-color);
+    color: var(--text-primary);
+    font-size: 0.75rem;
+}
+
+.xy-pad-icon-btn {
+    padding: 2px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.xy-pad-icon-btn:hover {
+    background: var(--panel-bg);
+    color: var(--text-primary);
+    border-color: var(--border-light);
+}
+
+.xy-pad-icon-btn .material-symbols-outlined {
+    font-size: 16px;
+}
+
+.xy-pad-surface {
+    position: relative;
+    width: 100%;
+    height: 176px;
+    border-radius: var(--radius-sm);
+    border: 1px solid color-mix(in srgb, var(--xy-active-color, var(--accent-color)) 55%, var(--border-light));
+    background-color: var(--bg-color);
+    background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+    background-size: 25% 25%;
+    cursor: crosshair;
+    touch-action: none;
+    user-select: none;
+    overflow: hidden;
+    outline: none;
+}
+
+.xy-pad-surface:focus-visible {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--xy-active-color, var(--accent-color)) 55%, transparent);
+}
+
+.xy-pad-origin {
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    transform: translate(-50%, 50%);
+    pointer-events: none;
+}
+
+.xy-pad-origin::before,
+.xy-pad-origin::after {
+    content: '';
+    position: absolute;
+    background: rgba(148, 163, 184, 0.45);
+}
+
+.xy-pad-origin::before {
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    transform: translateX(-50%);
+}
+
+.xy-pad-origin::after {
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    transform: translateY(-50%);
+}
+
+.xy-pad-crosshair-x,
+.xy-pad-crosshair-y {
+    position: absolute;
+    pointer-events: none;
+    opacity: 0.45;
+}
+
+.xy-pad-crosshair-x {
+    left: 0;
+    right: 0;
+    height: 1px;
+    transform: translateY(50%);
+    background: var(--xy-active-color, var(--accent-color));
+}
+
+.xy-pad-crosshair-y {
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    transform: translateX(-50%);
+    background: var(--xy-active-color, var(--accent-color));
+}
+
+.xy-pad-dot {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    transform: translate(-50%, 50%);
+    background: var(--xy-dot-color);
+    opacity: 0.45;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.xy-pad-dot.active {
+    width: 14px;
+    height: 14px;
+    background: #fff;
+    border: 2.5px solid var(--xy-dot-color);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--xy-dot-color) 30%, transparent), 0 1px 4px rgba(0, 0, 0, 0.5);
+    opacity: 1;
+    z-index: 3;
+}
+
+.xy-pad-readout {
+    position: absolute;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: rgba(15, 23, 42, 0.78);
+    color: var(--text-primary);
+    font-size: 0.68rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.35;
+    pointer-events: none;
+    max-width: 72%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    z-index: 4;
+}
+
+.xy-pad-readout.dimmed {
+    opacity: 0.5;
+}
+
+.xy-pad-readout.top-left {
+    top: 5px;
+    left: 5px;
+}
+
+.xy-pad-readout.top-right {
+    top: 5px;
+    right: 5px;
+}
+
+.xy-pad-readout.bottom-right {
+    bottom: 5px;
+    right: 5px;
+}
+
+.xy-pad-layer-pill {
+    border: 1px solid color-mix(in srgb, var(--xy-pill-color) 70%, transparent);
+    color: var(--xy-pill-color);
+    font-weight: 600;
+}
+
+.xy-pad-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.xy-pad-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 3px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    min-width: 0;
+}
+
+.xy-pad-row.active {
+    background: color-mix(in srgb, var(--xy-row-color) 12%, transparent);
+    border-color: color-mix(in srgb, var(--xy-row-color) 45%, transparent);
+}
+
+.xy-pad-layer-btn {
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border-radius: var(--radius-sm);
+    border: 1px solid color-mix(in srgb, var(--xy-row-color) 65%, transparent);
+    background: transparent;
+    color: var(--xy-row-color);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.xy-pad-row.active .xy-pad-layer-btn,
+.xy-pad-row.locked .xy-pad-layer-btn {
+    background: var(--xy-row-color);
+    border-color: var(--xy-row-color);
+    color: #0f172a;
+}
+
+.xy-pad-select {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 2px 3px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+    background: var(--bg-color);
+    color: var(--text-primary);
+    font-size: 0.72rem;
+    text-overflow: ellipsis;
+}
+
+.xy-pad-select.dimmed {
+    opacity: 0.5;
+}
+
+.xy-pad-times {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    flex-shrink: 0;
+}
+
+.xy-pad-swap-btn {
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.xy-pad-swap-btn:hover {
+    background: var(--panel-bg);
+    color: var(--text-primary);
+    border-color: var(--border-light);
+}
+
 .control-input {
     display: flex;
     align-items: center;
