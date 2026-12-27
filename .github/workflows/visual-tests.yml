@@ -17,7 +17,10 @@ permissions:
 
 jobs:
   visual-test:
-    runs-on: ubuntu-latest
+    # Pinned to Ubuntu 24.04: @playwright/test 1.58.2 does not support
+    # ubuntu-26.04 (current ubuntu-latest), and committed visual baselines are
+    # rendered on Ubuntu 24.04.
+    runs-on: ubuntu-24.04
     # Backstop: a healthy run takes ~2 minutes.  Without this, a hung step runs
     # until GitHub's 6-hour job limit (see the apt stalls that motivated the
     # step timeouts below) instead of failing fast and visibly.
