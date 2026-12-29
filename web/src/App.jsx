@@ -16,6 +16,8 @@ import FontCompareControls from './FontCompareControls'
 import FontCompareTextOverlay from './FontCompareTextOverlay'
 import { proofTexts, proofLabels, proofCases, classicBooks } from './proofs'
 import { randomizeAxes, buildGlyphAxes, buildPerGlyphTextAxes, newGlyphSeed } from './glyphRandom'
+import XyPad from './XyPad'
+import { XY_LAYERS, loadXyMapping, saveXyMapping, loadXyOpen, saveXyOpen, setLayerAxis } from './xyPad'
 import './App.css'
 
 // Special Visual Diffs option: compare the old spiro/spline2 engine vs the new dactyl spline
@@ -1710,6 +1712,35 @@ function App() {
     return dimmed
   }, [axes])
 
+  const [xyPadOpen, setXyPadOpen] = useState(() => loadXyOpen())
+  const [xyMapping, setXyMapping] = useState(() => loadXyMapping(controlDefinitions))
+  const [xyLockedLayer, setXyLockedLayer] = useState('base')
+
+  useEffect(() => { saveXyOpen(xyPadOpen) }, [xyPadOpen])
+  useEffect(() => { saveXyMapping(xyMapping) }, [xyMapping])
+
+  const handleXyAxesChange = useCallback((patch) => {
+    setAxes(prev => ({ ...prev, ...patch }))
+  }, [])
+
+  const xyAxisBindings = useMemo(() => {
+    if (!xyPadOpen) return null
+    const map = new Map()
+    const add = (axisName, entry) => {
+      if (!map.has(axisName)) map.set(axisName, [])
+      map.get(axisName).push(entry)
+    }
+    XY_LAYERS.forEach(layer => {
+      const pair = xyMapping[layer.id]
+      if (!pair) return
+      add(pair.x, { layerId: layer.id, slot: 'X', color: layer.color, label: layer.label })
+      add(pair.y, { layerId: layer.id, slot: 'Y', color: layer.color, label: layer.label })
+    })
+    return map
+  }, [xyPadOpen, xyMapping])
+
+  const lockedLayerColor = (XY_LAYERS.find(l => l.id === xyLockedLayer) || XY_LAYERS[0]).color
+
   // Reset the active Generate mode's own settings to their defaults, leaving
   // the mode selection (and the other mode's settings) untouched.
   const handleResetGenerateParams = () => {
@@ -1781,7 +1812,15 @@ function App() {
         <div className="sidebar-title" dangerouslySetInnerHTML={{ __html: sidebarTitleSvg }} />
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', flex: '0 0 auto' }}>
           <h2 style={{ margin: 0 }}>Controls</h2>
-          <div className="toolbar" style={{ display: 'flex', gap: '5px' }}>
+          <div className="toolbar" style={{ display: 'flex' }}>
+            <button
+              className={`icon-button ${xyPadOpen ? 'active' : ''}`}
+              onClick={() => setXyPadOpen(open => !open)}
+              title={xyPadOpen ? 'Hide XY Pad' : 'Show XY Pad (2D multi-axis control)'}
+              aria-pressed={xyPadOpen}
+            >
+              <span className="material-symbols-outlined">control_camera</span>
+            </button>
             <button className="icon-button" onClick={handleReset} title="Reset">
               <span className="material-symbols-outlined">restart_alt</span>
             </button>
@@ -1793,6 +1832,21 @@ function App() {
             </a>
           </div>
         </div>
+        {xyPadOpen && (
+          <XyPad
+            axes={axes}
+            defaultAxes={defaultAxes}
+            controlsByCategory={controlsByCategory}
+            controlDefinitions={controlDefinitions}
+            dimmedAxes={dimmedAxes}
+            mapping={xyMapping}
+            lockedLayer={xyLockedLayer}
+            onLockedLayerChange={setXyLockedLayer}
+            onMappingChange={setXyMapping}
+            onAxesChange={handleXyAxesChange}
+            onClose={() => setXyPadOpen(false)}
+          />
+        )}
         <div className="controls-list">
           <div className="pen-presets">
             {penPresets.map(preset => (
@@ -1832,9 +1886,49 @@ function App() {
                       className={`control-group${dimmedAxes.has(ctrl.name) ? ' inactive' : ''}`}
                       title={ctrl.description}
                     >
-                      <label>
-                        {ctrl.name}
-                      </label>
+                      {xyPadOpen && ctrl.type_ === 'range' ? (
+                        <label className="control-label-row">
+                          <span className="control-label-name">{ctrl.name}</span>
+                          {xyAxisBindings?.get(ctrl.name) && (
+                            <span className="xy-axis-badges">
+                              {xyAxisBindings.get(ctrl.name).map(b => (
+                                <span
+                                  key={`${b.layerId}-${b.slot}`}
+                                  className="xy-axis-badge"
+                                  style={{ '--xy-badge-color': b.color }}
+                                  title={`XY Pad ${b.label} ${b.slot}`}
+                                >
+                                  {b.slot}
+                                </span>
+                              ))}
+                            </span>
+                          )}
+                          <span className="xy-assign-actions">
+                            <button
+                              type="button"
+                              className="xy-assign-btn"
+                              style={{ '--xy-assign-color': lockedLayerColor }}
+                              title={`Assign ${ctrl.name} to XY Pad ${xyLockedLayer} X`}
+                              onClick={() => setXyMapping(m => setLayerAxis(m, xyLockedLayer, 'x', ctrl.name))}
+                            >
+                              X
+                            </button>
+                            <button
+                              type="button"
+                              className="xy-assign-btn"
+                              style={{ '--xy-assign-color': lockedLayerColor }}
+                              title={`Assign ${ctrl.name} to XY Pad ${xyLockedLayer} Y`}
+                              onClick={() => setXyMapping(m => setLayerAxis(m, xyLockedLayer, 'y', ctrl.name))}
+                            >
+                              Y
+                            </button>
+                          </span>
+                        </label>
+                      ) : (
+                        <label>
+                          {ctrl.name}
+                        </label>
+                      )}
                       <div className="control-input">
                         <div className="slider-container">
                           {ctrl.type_ === 'range' ? (
