@@ -3,6 +3,7 @@ name: Deploy Pages
 on:
   push:
     branches: [ main ]
+  workflow_dispatch:
 
 jobs:
   deploy:
@@ -37,11 +38,19 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Convert Markdown to HTML
-        uses: natescherer/markdown-to-html-with-github-style-action@v1.1.0
-        with:
-          path: README.md,DEVELOPING.md,docs/ExplorerGuide.md,docs/DactylGlyphs.md,docs/DactylSpline.md,docs/suggestions.md,docs/FontPipeline.md,docs/growth-brainstorm.md,docs/TODO.md
-          outputpath: web/dist
-          matchpathstructure: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node web/scripts/renderDocs.mjs --out web/dist \
+            README.md \
+            DEVELOPING.md \
+            docs/ExplorerGuide.md \
+            docs/DactylGlyphs.md \
+            docs/DactylSpline.md \
+            docs/suggestions.md \
+            docs/FontPipeline.md \
+            docs/growth-brainstorm.md \
+            docs/TODO.md
       - name: Rewrite internal doc links from .md to .html
         # The README and docs cross-link each other with .md paths (which work
         # when browsing on GitHub). On GitHub Pages we serve the converted
@@ -66,5 +75,6 @@ jobs:
         uses: actions/deploy-pages@v4
 
 permissions:
+  contents: read
   id-token: write
   pages: write
